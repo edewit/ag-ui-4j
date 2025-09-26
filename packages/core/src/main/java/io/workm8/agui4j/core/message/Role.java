@@ -1,11 +1,11 @@
 package io.workm8.agui4j.core.message;
 
 public enum Role {
-    Assistant("Assistant"),
-    Developer("Developer"),
-    System("System"),
-    Tool("Tool"),
-    User("User")
+    Assistant("assistant"),
+    Developer("developer"),
+    System("system"),
+    Tool("tool"),
+    User("user")
     ;
 
     private String name;

@@ -29,7 +29,7 @@ public class AgUiConfig {
     public LangchainAgent localAgent() throws AGUIException {
         StreamingChatModel chatModel = OllamaStreamingChatModel.builder()
             .baseUrl("http://localhost:11434")
-            .modelName("llama3.2")
+            .modelName("gemma3:270m")
             .build();
 
         var store = new InMemoryChatMemoryStore();
@@ -40,7 +40,7 @@ public class AgUiConfig {
             .build();
 
         var transport = new StdioMcpTransport.Builder()
-            .command(List.of("docker", "run", "--rm", "-i", "mcp/sequentialthinking"))
+            .command(List.of("podman", "run", "--rm", "-i", "docker.io/mcp/sequentialthinking"))
             .logEvents(true)
             .build();
 
@@ -57,7 +57,7 @@ public class AgUiConfig {
             .streamingChatModel(chatModel)
             .chatModel(OllamaChatModel.builder()
                 .baseUrl("http://localhost:11434")
-                .modelName("llama3.2")
+                .modelName("gemma3:270m")
                 .build()
             )
             .chatMemory(chatMemory)
@@ -68,49 +68,50 @@ public class AgUiConfig {
             .build();
     }
 
-    @Bean
-    @Primary
-    public LangchainAgent openAiAgent(@Value("${openai.api_key}") final String apiKey) throws AGUIException {
-        StreamingChatModel chatModel = OpenAiStreamingChatModel.builder()
-            .modelName("gpt-4.1-mini-2025-04-14")
-            .apiKey(apiKey)
-            .build();
+    // @Bean
+    // @Primary
+    // public LangchainAgent openAiAgent(@Value("${openai.api_key}") final String apiKey) throws AGUIException {
+    //     StreamingChatModel chatModel = OpenAiStreamingChatModel.builder()
+    //         .modelName("gpt-4.1-mini-2025-04-14")
+    //         .apiKey(apiKey)
+    //         .build();
 
-        var store = new InMemoryChatMemoryStore();
+    //     var store = new InMemoryChatMemoryStore();
 
-        var chatMemory = MessageWindowChatMemory.builder()
-            .maxMessages(10)
-            .chatMemoryStore(store)
-            .build();
+    //     var chatMemory = MessageWindowChatMemory.builder()
+    //         .maxMessages(10)
+    //         .chatMemoryStore(store)
+    //         .build();
 
-        var transport = new StdioMcpTransport.Builder()
-            .command(List.of("docker", "run", "--rm", "-i", "mcp/sequentialthinking"))
-            .logEvents(true)
-            .build();
+    //     var transport = new StdioMcpTransport.Builder()
+    //         .command(List.of("docker", "run", "--rm", "-i", "mcp/sequentialthinking"))
+    //         .logEvents(true)
+    //         .build();
 
-        var mcpClient = new DefaultMcpClient.Builder()
-                .transport(transport)
-                .build();
+    //     var mcpClient = new DefaultMcpClient.Builder()
+    //             .transport(transport)
+    //             .timeout(java.time.Duration.ofMinutes(5))
+    //             .build();
 
-        var toolProvider = McpToolProvider.builder()
-                .mcpClients(mcpClient)
-                .build();
+    //     var toolProvider = McpToolProvider.builder()
+    //             .mcpClients(mcpClient)
+    //             .build();
 
-        return LangchainAgent.builder()
-                .agentId("1")
-                .streamingChatModel(chatModel)
-                .chatModel(
-                    OpenAiChatModel.builder()
-                        .modelName("gpt-4.1-mini-2025-04-14")
-                        .apiKey(apiKey)
-                        .build()
-                )
-                .tool(new DateTimeTool())
-                .chatMemory(chatMemory)
-                .systemMessageProvider((agent) -> "You are Moira, a smart AI agent. Be friendly to the user, use slang where needed.")
-                .hallucinatedToolNameStrategy(toolExecutionRequest -> ToolExecutionResultMessage.from(
-                    toolExecutionRequest, "Error: there is no tool called " + toolExecutionRequest.name())
-                )
-                .build();
-    }
+    //     return LangchainAgent.builder()
+    //             .agentId("1")
+    //             .streamingChatModel(chatModel)
+    //             .chatModel(
+    //                 OpenAiChatModel.builder()
+    //                     .modelName("gpt-4.1-mini-2025-04-14")
+    //                     .apiKey(apiKey)
+    //                     .build()
+    //             )
+    //             .tool(new DateTimeTool())
+    //             .chatMemory(chatMemory)
+    //             .systemMessageProvider((agent) -> "You are Moira, a smart AI agent. Be friendly to the user, use slang where needed.")
+    //             .hallucinatedToolNameStrategy(toolExecutionRequest -> ToolExecutionResultMessage.from(
+    //                 toolExecutionRequest, "Error: there is no tool called " + toolExecutionRequest.name())
+    //             )
+    //             .build();
+    // }
 }

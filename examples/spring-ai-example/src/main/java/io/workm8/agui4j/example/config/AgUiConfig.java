@@ -9,12 +9,11 @@ import io.workm8.agui4j.spring.ai.SpringAIAgent;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
-import org.springframework.ai.openai.OpenAiChatModel;
-import org.springframework.ai.openai.OpenAiChatOptions;
-import org.springframework.ai.openai.api.OpenAiApi;
+import org.springframework.ai.ollama.OllamaChatModel;
+import org.springframework.ai.ollama.api.OllamaApi;
+import org.springframework.ai.ollama.api.OllamaOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.function.FunctionToolCallback;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestTemplate;
@@ -28,14 +27,14 @@ public class AgUiConfig {
     }
 
     @Bean
-    public SpringAIAgent agent(@Value("${spring.ai.openai.api-key}") final String apiKey, final AsciiTool asciiTool) throws AGUIException {
-        var openai = OpenAiChatModel.builder()
-            .defaultOptions(OpenAiChatOptions.builder()
-                .model("gpt-4o")
+    public SpringAIAgent agent(final AsciiTool asciiTool) throws AGUIException {
+        var ollama = OllamaChatModel.builder()
+            .defaultOptions(OllamaOptions.builder()
+                .model("qwen2:0.5b")
                 .build()
             )
-            .openAiApi(OpenAiApi.builder()
-                .apiKey(apiKey)
+            .ollamaApi(OllamaApi.builder()
+                .baseUrl("http://localhost:11434")
                 .build()
             )
             .build();
@@ -56,7 +55,7 @@ public class AgUiConfig {
         return SpringAIAgent.builder()
             .agentId("1")
             .chatMemory(chatMemory)
-            .chatModel(openai)
+            .chatModel(ollama)
             .systemMessage("You are a helpful AI assistant, called Moira.")
             .state(state)
             .toolCallback(toolCallback)

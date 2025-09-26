@@ -4,7 +4,9 @@ import io.workm8.agui4j.core.agent.*;
 import io.workm8.agui4j.core.event.*;
 import io.workm8.agui4j.core.exception.AGUIException;
 import io.workm8.agui4j.core.message.Role;
+import io.workm8.agui4j.core.message.BaseMessage;
 import io.workm8.agui4j.core.message.SystemMessage;
+import io.workm8.agui4j.core.message.UserMessage;
 import io.workm8.agui4j.core.state.State;
 import io.workm8.agui4j.server.EventFactory;
 import io.workm8.agui4j.server.LocalAgent;
@@ -312,6 +314,39 @@ public class SpringAIAgent extends LocalAgent {
         }
 
         return chatRequest;
+    }
+
+    /**
+     * Override to accept both User and System messages as input.
+     * This allows the agent to process messages with "system" role as user input.
+     * System messages are treated as user input and converted to UserMessage for processing.
+     *
+     * @param messages the list of messages to search
+     * @return the most recent User or System message converted to UserMessage
+     * @throws AGUIException if no user or system message is found in the list
+     */
+    @Override
+    protected UserMessage getLatestUserMessage(List<BaseMessage> messages) throws AGUIException {
+        BaseMessage latestMessage = messages.stream()
+                .filter(m -> m.getRole().equals(Role.User) || m.getRole().equals(Role.System))
+                .reduce((a, b) -> b)
+                .orElseThrow(() -> new AGUIException("No User or System Message found."));
+        
+        // If it's already a UserMessage, return as is
+        if (latestMessage instanceof UserMessage) {
+            return (UserMessage) latestMessage;
+        }
+        
+        // If it's a SystemMessage, convert it to UserMessage
+        if (latestMessage instanceof SystemMessage) {
+            UserMessage userMessage = new UserMessage();
+            userMessage.setId(latestMessage.getId());
+            userMessage.setContent(latestMessage.getContent());
+            userMessage.setName(latestMessage.getName());
+            return userMessage;
+        }
+        
+        throw new AGUIException("Message is neither User nor System type.");
     }
 
     /**

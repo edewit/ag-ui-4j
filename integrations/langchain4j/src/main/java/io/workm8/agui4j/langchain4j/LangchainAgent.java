@@ -17,6 +17,9 @@ import io.workm8.agui4j.core.agent.AgentSubscriber;
 import io.workm8.agui4j.core.agent.AgentSubscriberParams;
 import io.workm8.agui4j.core.agent.RunAgentInput;
 import io.workm8.agui4j.core.context.Context;
+import io.workm8.agui4j.core.message.BaseMessage;
+import io.workm8.agui4j.core.message.Role;
+import io.workm8.agui4j.core.message.SystemMessage;
 import io.workm8.agui4j.core.event.BaseEvent;
 import io.workm8.agui4j.core.exception.AGUIException;
 import io.workm8.agui4j.core.state.State;
@@ -233,6 +236,39 @@ public class LangchainAgent extends LocalAgent {
         builder = builder.systemMessageProvider(memoryId -> this.createSystemMessage(input.context()).getContent());
 
         return builder.build();
+    }
+
+    /**
+     * Override to accept both User and System messages as input.
+     * This allows the agent to process messages with "system" role as user input.
+     * System messages are treated as user input and converted to UserMessage for processing.
+     *
+     * @param messages the list of messages to search
+     * @return the most recent User or System message converted to UserMessage
+     * @throws AGUIException if no user or system message is found in the list
+     */
+    @Override
+    protected io.workm8.agui4j.core.message.UserMessage getLatestUserMessage(List<BaseMessage> messages) throws AGUIException {
+        BaseMessage latestMessage = messages.stream()
+                .filter(m -> m.getRole().equals(Role.User) || m.getRole().equals(Role.System))
+                .reduce((a, b) -> b)
+                .orElseThrow(() -> new AGUIException("No User or System Message found."));
+        
+        // If it's already a UserMessage, return as is
+        if (latestMessage instanceof io.workm8.agui4j.core.message.UserMessage) {
+            return (io.workm8.agui4j.core.message.UserMessage) latestMessage;
+        }
+        
+        // If it's a SystemMessage, convert it to UserMessage
+        if (latestMessage instanceof SystemMessage) {
+            io.workm8.agui4j.core.message.UserMessage userMessage = new io.workm8.agui4j.core.message.UserMessage();
+            userMessage.setId(latestMessage.getId());
+            userMessage.setContent(latestMessage.getContent());
+            userMessage.setName(latestMessage.getName());
+            return userMessage;
+        }
+        
+        throw new AGUIException("Message is neither User nor System type.");
     }
 
     /**

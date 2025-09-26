@@ -31,7 +31,8 @@ public class AgUiController {
 
     @PostMapping(value = "/sse/{agentId}")
     public ResponseEntity<SseEmitter> streamData(@PathVariable("agentId") final String agentId, @RequestBody() final AgUiParameters agUiParameters) {
-        var agent = agents.get(1);
+        // Use the first available agent (index 0) instead of hardcoded index 1
+        var agent = agents.get(0);
         SseEmitter emitter = agUiService.runAgent(agent, agUiParameters);
 
         return ResponseEntity
